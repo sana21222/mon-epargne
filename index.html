@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon épargne</title>
+<meta name="theme-color" content="#e2457f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Épargne">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff0f5,#24121c);--card:light-dark(#fff,#341a29);--ink:light-dark(#3b1a2c,#ffe6f0);--mut:light-dark(#8a5a72,#d9a9c0);--rose:light-dark(#e2457f,#ff7aa8);--soft:light-dark(#ffd3e2,#4d2539);--lil:light-dark(#b49cff,#9f86f0);--gold:light-dark(#ffb84d,#ffc56b);--line:light-dark(#f6c9d8,#4a2537)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font:600 clamp(32px,8vw,44px)/1.05 Fredoka,Nunito,sans-serif;margin:0}
+h2{font:600 22px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 10px}
+p{margin:0 0 8px}
+.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:28px;padding:20px;margin:14px 0;box-shadow:0 6px 24px light-dark(#e2457f1f,#0006)}
+.hero{background:linear-gradient(150deg,var(--rose),var(--lil));color:#fff;text-align:center;padding:26px 20px}
+.hero .mut{color:#fff;opacity:.9}
+.ring{width:min(62vw,230px);aspect-ratio:1;margin:8px auto 10px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:600 clamp(40px,11vw,56px)/1 Fredoka,sans-serif}
+.big{font:600 clamp(48px,14vw,72px)/1 Fredoka,sans-serif;display:block;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--soft);border-radius:20px;padding:12px 14px}
+.kpis b{display:block;font:600 22px/1.15 Fredoka,sans-serif}
+.kpis small{font-size:13px;color:var(--mut)}
+.bar{height:16px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lines div:last-child{border:0;font-weight:800}
+.num{font-variant-numeric:tabular-nums;text-align:end}
+label{display:block;font-size:14px;color:var(--mut);margin:0 0 6px;font-weight:700}
+input{font:700 22px Nunito,sans-serif;width:100%;padding:10px 14px;border:2px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);min-height:52px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.field{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field>div{flex:1 1 140px}
+button{font:800 16px Nunito,sans-serif;border:0;border-radius:99px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--rose);color:#fff}
+button.ghost{background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.done{display:inline-block;background:var(--soft);border-radius:99px;padding:8px 14px;font-weight:800}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.row .bar{grid-column:1/-1;height:8px}
+.row.ok .bar i{background:var(--gold)!important}
+.pill{font-size:12px;font-weight:800;background:var(--gold);color:#3b1a2c;border-radius:99px;padding:1px 8px;margin-left:6px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:light-dark(#fff0f5e6,#24121ce6);backdrop-filter:blur(10px)}
+.tabs a{flex:1 1 0;max-width:320px;text-align:center;text-decoration:none;color:var(--ink);font-weight:800;border-radius:99px;padding:12px 10px;min-height:48px;background:var(--card)}
+.tabs a[aria-current=page]{background:var(--rose);color:#fff}
+[hidden]{display:none!important}
+#sync{font-size:12px;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.ring circle,.bar i{transition:all .5s ease}}
+
+.tabs a{max-width:220px}
+textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;padding:10px;border:2px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink)}
+.stack>*{margin-top:12px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 16px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+</style></head><body><main>
+<header><h1 id="title">Mon stage ✈︎</h1></header>
+
+<section id="v-setup" hidden>
+ <div class="card hero"><p style="font-size:44px;margin:0">♡</p><h2 style="color:#fff">Bienvenue !</h2><p class="mut">Colle ici le code que Claude t'a donné. Tes chiffres restent uniquement sur ce téléphone.</p></div>
+ <div class="card stack"><label for="code0">Mon code de démarrage</label><textarea id="code0" placeholder="Colle ton code ici"></textarea><button id="imp0">C'est parti</button><p class="note" id="err0"></p></div>
+</section>
+
+<section id="v-stage" hidden>
+ <div class="card hero">
+  <p class="mut" id="goaltxt"></p>
+  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff40" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div><b id="pct"></b><span id="sub"></span></div></div>
+  <p id="reach" style="font-weight:800"></p>
+ </div>
+ <div class="card">
+  <h2 id="vtitle"></h2>
+  <div class="field"><div><label for="sal">Salaire reçu sur ton compte</label><input id="sal" type="number" inputmode="decimal" min="0" step="1"></div></div>
+  <span class="big" id="save"></span>
+  <div class="bar" id="split"></div>
+  <div class="lines" id="lines" style="margin-top:8px"></div>
+  <div style="margin-top:12px" id="vbox"></div>
+  <p class="note">Paliers : salaire arrondi à la centaine, moins 500 €. 800 € → 300 €, 1 000 € → 500 €, 1 100 € → 600 €, 1 300 € → 800 €.</p>
+ </div>
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h2>Mon plan, paie par paie</h2><div id="plan"></div><p class="note">Salaires futurs estimés : tu les corriges en tapant ton vrai salaire chaque mois.</p></div>
+</section>
+
+<section id="v-compte" hidden>
+ <div class="card hero">
+  <p class="mut">Il doit toujours rester au moins</p>
+  <span class="big" id="minacc"></span>
+  <p class="mut">sur ton compte</p>
+  <div class="bar" id="abar" style="background:#ffffff40;margin-top:12px"></div>
+  <p style="font-size:14px;margin-top:8px" id="alegend"></p>
+ </div>
+ <div class="card">
+  <h2 id="ftitle"></h2>
+  <div class="bar" id="fbar"></div>
+  <div class="lines" id="flines" style="margin-top:8px"></div>
+  <div class="field" style="margin-top:12px"><div><label for="plein">Ajouter un plein</label><input id="plein" type="number" inputmode="decimal" min="0" step="0.01" placeholder="ex. 40"></div><button id="add">Ajouter</button></div>
+  <div class="field" style="margin-top:10px"><div><label for="fuel">Ou corriger le total dépensé ce mois-ci</label><input id="fuel" type="number" inputmode="decimal" min="0" step="0.01"></div></div>
+ </div>
+ <div class="card"><p id="next" style="margin:0"></p></div>
+</section>
+
+<section id="v-reglages" hidden>
+ <div class="card stack">
+  <h2>Mes réglages</h2>
+  <div><label for="cgoal">Objectif du stage (€)</label><input id="cgoal" type="number" inputmode="decimal" min="0"></div>
+  <div><label for="cch">Charges fixes par mois, essence comprise (€)</label><input id="cch" type="number" inputmode="decimal" min="0" step="0.01"></div>
+  <div><label for="cenv">Enveloppe essence par mois (€)</label><input id="cenv" type="number" inputmode="decimal" min="0"></div>
+  <button id="csave">Enregistrer</button>
+ </div>
+ <div class="card stack">
+  <h2>Sauvegarde</h2>
+  <p class="mut">Tes données ne sont que sur ce téléphone. Copie ton code de temps en temps et envoie-le à Claude : il te sert de sauvegarde et me permet de mettre tes chiffres à jour.</p>
+  <button id="exp" class="ghost">Copier mon code</button>
+  <label for="code1">Remplacer par un nouveau code</label><textarea id="code1"></textarea><button id="imp1">Importer</button><p class="note" id="err1"></p>
+ </div>
+</section>
+</main>
+<div id="toast"></div>
+<nav class="tabs"><a href="#stage" id="t-stage">✈︎ Stage</a><a href="#compte" id="t-compte">♡ Compte</a><a href="#reglages" id="t-reglages">⚙︎</a></nav>
+<script>{
+const MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const LS='epargne-app-v1';
+const tier=s=>Math.max(0,Math.round(s/100)*100-500);
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';
+const $=id=>document.getElementById(id);
+const key=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+let st=null;
+try{st=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){toast('Enregistrement impossible')}};
+function valid(o){return o&&typeof o==='object'&&+o.goal>0&&Array.isArray(o.start)&&Array.isArray(o.sched)}
+function norm(o){return{goal:+o.goal,charges:+o.charges||0,env:+o.env||0,start:o.start.map(x=>({k:String(x.k),v:+x.v||0})),sched:o.sched.map(x=>[String(x[0]),+x[1]||0]).sort((a,b)=>a[0]<b[0]?-1:1),end:String(o.end||'2028-07'),vir:Object.assign({},o.vir),sal:Object.assign({},o.sal),fuel:Object.assign({},o.fuel)}}
+function decode(t){t=(t||'').trim();if(!t)throw 0;let s;try{s=decodeURIComponent(escape(atob(t)))}catch(e){s=t}const o=JSON.parse(s);if(!valid(o))throw 0;return norm(o)}
+function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(st))))}
+const est=k=>{let v=0;for(const [a,b] of st.sched){if(a<=k)v=b}return v};
+const now=new Date();let fy=now.getFullYear(),fm=now.getMonth();if(now.getDate()>=27){fm++;if(fm>11){fm=0;fy++}}
+const nextPaie=key(fy,fm),fuelKey=nextPaie;
+const months=()=>{const out=[];const [ey,em]=st.end.split('-').map(Number);const last=st.start.length?st.start[st.start.length-1].k:nextPaie;let [y,m]=last.split('-').map(Number);for(let i=0;i<60;i++){m++;if(m>12){m=1;y++}if(y>ey||(y===ey&&m>em))break;out.push({y,m,k:key(y,m-1)})}return out};
+function render(){
+ if(!st)return;
+ const base=st.start.reduce((a,b)=>a+b.v,0);
+ const pl=months().map(o=>{const r=st.vir[o.k];const s=st.sal[o.k]??est(o.k);return{...o,l:MO[o.m-1]+' '+o.y,s,v:r??tier(s),real:r!=null}});
+ const savedReal=base+pl.filter(p=>p.real).reduce((a,p)=>a+p.v,0);
+ let cum=base,reach=null;pl.forEach(p=>{cum+=p.v;p.c=cum;if(!reach&&cum>=st.goal)reach=p.l});
+ const pc=savedReal/st.goal;
+ $('goaltxt').textContent='Stage à l\'étranger · objectif '+eur(st.goal);
+ $('pct').textContent=(pc*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+ $('sub').textContent=eur(savedReal)+' / '+eur(st.goal);
+ $('arc').setAttribute('stroke-dashoffset',String(276.5*(1-Math.min(pc,1))));
+ const [ey,em]=st.end.split('-').map(Number);
+ $('reach').textContent=reach?`Objectif atteint vers ${reach} ✦`:`Pas encore atteint en ${MO[em-1]} ${ey}`;
+ const [y,m]=nextPaie.split('-').map(Number);
+ $('vtitle').textContent=`Virement de la paie de ${MO[m-1]}`;
+ const sIn=$('sal');if(document.activeElement!==sIn)sIn.value=st.sal[nextPaie]??est(nextPaie);
+ const s=Math.max(0,parseFloat(sIn.value)||0);
+ const v=st.vir[nextPaie]??Math.min(tier(s),Math.max(Math.floor(s-st.charges),0));
+ const rest=s-st.charges-v;
+ $('save').textContent=eur(v);
+ $('split').innerHTML=s?`<i style="width:${Math.min(st.charges,s)/s*100}%;background:var(--lil)"></i><i style="width:${v/s*100}%;background:var(--rose)"></i><i style="width:${Math.max(rest,0)/s*100}%;background:var(--gold)"></i>`:'';
+ const dots=['','<span style="color:var(--lil)">●</span> ','<span style="color:var(--rose)">●</span> ','<span style="color:var(--gold)">●</span> '];
+ $('lines').innerHTML=[['Salaire',eur(s)],['Charges fixes','− '+eur(st.charges)],['Pour le stage','− '+eur(v)],['Il te reste pour vivre',eur(rest)]].map(([a,b],i)=>`<div><span>${dots[i]}${a}</span><span class="num">${b}</span></div>`).join('');
+ $('vbox').innerHTML=st.vir[nextPaie]!=null?'<span class="done">Virement fait ✓</span> <button class="ghost" id="undo">Annuler</button>':`<button id="vdo">J'ai fait mon virement de ${eur(v)}</button>`;
+ if($('vdo'))$('vdo').onclick=()=>{st.vir[nextPaie]=v;st.sal[nextPaie]=s;persist();render();toast('Bravo ♡')};
+ if($('undo'))$('undo').onclick=()=>{delete st.vir[nextPaie];persist();render()};
+ $('kpis').innerHTML=[[eur(savedReal),'déjà de côté'],[eur(Math.max(st.goal-savedReal,0)),'reste à épargner']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
+ $('plan').innerHTML=st.start.map(b=>`<div class="row"><span>Paie de ${MO[+b.k.slice(5)-1]} ${b.k.slice(0,4)}<span class="pill">fait</span></span><span class="num">${eur(b.v)}</span></div>`).join('')+pl.map(p=>`<div class="row${p.c>=st.goal?' ok':''}"><span>Paie de ${p.l}${p.real?'<span class="pill">fait</span>':''} <span class="mut">· ${eur(p.s)}</span></span><span class="num">+${eur(p.v)} → ${eur(p.c)}</span><div class="bar"><i style="width:${Math.min(p.c/st.goal,1)*100}%;background:var(--rose)"></i></div></div>`).join('');
+ const f=Math.max(0,+st.fuel[fuelKey]||0),left=Math.max(st.env-f,0),min=savedReal+left;
+ $('minacc').textContent=eur(min);
+ $('abar').innerHTML=min?`<i style="width:${savedReal/min*100}%;background:#fff"></i><i style="width:${left/min*100}%;background:var(--gold)"></i>`:'';
+ $('alegend').textContent=`${eur(savedReal)} d'épargne stage + ${eur(left)} d'essence restante`;
+ $('ftitle').textContent=`Essence du mois de ${MO[fm]}`;
+ $('fbar').innerHTML=st.env?`<i style="width:${Math.min(f/st.env,1)*100}%;background:var(--lil)"></i><i style="width:${left/st.env*100}%;background:var(--gold)"></i>`:'';
+ $('flines').innerHTML=[['Enveloppe essence',eur(st.env)],['Déjà dépensé','− '+eur(f)],['Il te reste pour l\'essence',eur(left)]].map(([a,b])=>`<div><span>${a}</span><span class="num">${b}</span></div>`).join('');
+ if(document.activeElement!==$('fuel'))$('fuel').value=f;
+ $('next').textContent=st.vir[nextPaie]!=null?`Virement de ${MO[m-1]} fait : il est déjà compté dans ton minimum.`:`À ta paie de ${MO[m-1]} (vers le 27), vire ${eur(v)} pour le stage. Une nouvelle enveloppe essence de ${eur(st.env)} démarre aussi : ton minimum passera à ${eur(savedReal+v+st.env)}.`;
+ $('cgoal').value=st.goal;$('cch').value=st.charges;$('cenv').value=st.env;
+}
+const VIEWS={stage:'Mon stage ✈︎',compte:'Mon compte ♡',reglages:'Réglages'};
+function route(){
+ if(!st){for(const v of Object.keys(VIEWS))$('v-'+v).hidden=true;$('v-setup').hidden=false;$('title').textContent='Mon épargne';document.querySelector('.tabs').hidden=true;return}
+ $('v-setup').hidden=true;document.querySelector('.tabs').hidden=false;
+ let h=location.hash.slice(1);if(!(h in VIEWS))h='stage';
+ for(const v of Object.keys(VIEWS)){$('v-'+v).hidden=v!==h;$('t-'+v).setAttribute('aria-current',v===h?'page':'false')}
+ $('title').textContent=VIEWS[h];window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+function doImport(t,err){try{const o=decode(t);st=o;persist();render();route();toast('Données importées ♡')}catch(e){$(err).textContent='Ce code ne marche pas. Vérifie que tu l\'as copié en entier.'}}
+$('imp0').onclick=()=>doImport($('code0').value,'err0');
+$('imp1').onclick=()=>doImport($('code1').value,'err1');
+$('exp').onclick=async()=>{try{await navigator.clipboard.writeText(encode());toast('Code copié ♡')}catch(e){$('code1').value=encode();toast('Sélectionne le code et copie-le')}};
+$('csave').onclick=()=>{const g=+$('cgoal').value,c=+$('cch').value,e=+$('cenv').value;if(g>0){st.goal=g}if(c>=0)st.charges=c;if(e>=0)st.env=e;persist();render();toast('Enregistré ♡')};
+$('sal').addEventListener('input',()=>{const s=parseFloat($('sal').value);if(s>=0){st.sal[nextPaie]=s;persist()}render()});
+$('fuel').addEventListener('input',()=>{const f=parseFloat($('fuel').value);if(f>=0){st.fuel[fuelKey]=f;persist();render()}});
+$('add').addEventListener('click',()=>{const a=parseFloat($('plein').value);if(a>0){st.fuel[fuelKey]=Math.round(((+st.fuel[fuelKey]||0)+a)*100)/100;$('plein').value='';persist();render();toast('Plein ajouté ⛽︎')}});
+if(st&&!valid(st))st=null;else if(st)st=norm(st);
+render();route();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script>
+</body></html>
